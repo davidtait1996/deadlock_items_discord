@@ -1,0 +1,60 @@
+import {
+  ApplicationIntegrationType,
+  AttachmentBuilder,
+  AutocompleteInteraction,
+  ChatInputCommandInteraction,
+  InteractionContextType,
+  SlashCommandBuilder,
+} from "discord.js";
+import { searchItems, getItemByName } from "../lib/itemCache.js";
+import { buildItemEmbed } from "../lib/itemEmbed.js";
+import { renderItemCard } from "../lib/cardRenderer.js";
+
+export const data = new SlashCommandBuilder()
+  .setName("item")
+  .setDescription("Look up a Deadlock item")
+  .setIntegrationTypes([ApplicationIntegrationType.GuildInstall, ApplicationIntegrationType.UserInstall])
+  .setContexts([InteractionContextType.Guild, InteractionContextType.BotDM, InteractionContextType.PrivateChannel])
+  .addStringOption((option) =>
+    option
+      .setName("name")
+      .setDescription("Item name to search for")
+      .setRequired(true)
+      .setAutocomplete(true)
+  );
+
+export async function autocomplete(interaction: AutocompleteInteraction): Promise<void> {
+  const query = interaction.options.getFocused();
+  const results = searchItems(query, 25);
+  await interaction.respond(
+    results.map((item) => ({ name: item.name, value: item.name }))
+  );
+}
+
+export async function execute(interaction: ChatInputCommandInteraction): Promise<void> {
+  const name = interaction.options.getString("name", true);
+  const item = getItemByName(name);
+
+  if (!item) {
+    await interaction.reply({
+      content: `No item found matching **${name}**. Try using the autocomplete suggestions.`,
+      ephemeral: true,
+    });
+    return;
+  }
+
+  const guild = interaction.guildId ? `guild:${interaction.guildId}` : "DM";
+  console.log(`[item] ${interaction.user.tag} (${interaction.user.id}) requested "${item.name}" [${guild}]`);
+
+  await interaction.deferReply();
+
+  try {
+    const imageBuffer = await renderItemCard(item);
+    const attachment = new AttachmentBuilder(imageBuffer, { name: "card.png" });
+    await interaction.editReply({ files: [attachment] });
+  } catch (err) {
+    console.error("[card] Render failed, falling back to embed:", err);
+    const embed = buildItemEmbed(item);
+    await interaction.editReply({ embeds: [embed] });
+  }
+}
