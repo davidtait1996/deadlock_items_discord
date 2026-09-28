@@ -1,4 +1,4 @@
-const ASSETS_BASE = "https://assets.deadlock-api.com";
+const ASSETS_BASE = "https://api.deadlock-api.com/v1/assets";
 
 export interface ScaleFunction {
   class_name: string;
@@ -116,13 +116,13 @@ export interface DeadlockItem {
 }
 
 export async function fetchAllItems(): Promise<DeadlockItem[]> {
-  const res = await fetch(`${ASSETS_BASE}/v2/items`);
-  if (!res.ok) throw new Error(`Failed to fetch items: ${res.status}`);
+  const res = await fetch(`${ASSETS_BASE}/items`);
+  if (!res.ok) throw new Error(`Failed to fetch items: ${res.status} ${res.url}`);
   return res.json();
 }
 
 export async function fetchAllHeroes(): Promise<DeadlockHero[]> {
-  const res = await fetch(`${ASSETS_BASE}/v2/heroes`);
-  if (!res.ok) throw new Error(`Failed to fetch heroes: ${res.status}`);
+  const res = await fetch(`${ASSETS_BASE}/heroes`);
+  if (!res.ok) throw new Error(`Failed to fetch heroes: ${res.status} ${res.url}`);
   return res.json();
 }
