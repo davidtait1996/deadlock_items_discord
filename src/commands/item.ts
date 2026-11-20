@@ -6,7 +6,7 @@ import {
   InteractionContextType,
   SlashCommandBuilder,
 } from "discord.js";
-import { searchItems, getItemByName } from "../lib/itemCache.js";
+import { catalog } from "../catalog/live.js";
 import { describeItem } from "../card/card.js";
 import { renderCardPng } from "../card/pngAdapter.js";
 import { cardEmbed } from "../card/embedAdapter.js";
@@ -25,20 +25,18 @@ export const data = new SlashCommandBuilder()
   );
 
 export async function autocomplete(interaction: AutocompleteInteraction): Promise<void> {
-  const query = interaction.options.getFocused();
-  const results = searchItems(query, 25);
-  await interaction.respond(
-    results.map((item) => ({ name: item.name, value: item.name }))
-  );
+  const suggestions = catalog().suggestItems(interaction.options.getFocused());
+  await interaction.respond(suggestions.map((s) => ({ name: s.label, value: s.key })));
 }
 
 export async function execute(interaction: ChatInputCommandInteraction): Promise<void> {
-  const name = interaction.options.getString("name", true);
-  const item = getItemByName(name);
+  // A picked suggestion sends its key; a typed value is matched by exact name.
+  const input = interaction.options.getString("name", true);
+  const item = catalog().findItem(input);
 
   if (!item) {
     await interaction.reply({
-      content: `No item found matching **${name}**. Try using the autocomplete suggestions.`,
+      content: `No item found matching **${input}**. Try using the autocomplete suggestions.`,
       ephemeral: true,
     });
     return;

@@ -16,6 +16,14 @@ _Avoid_: skill, spell, signature
 A playable character; owns Abilities and has starting stats that some Ability values scale from.
 _Avoid_: character, champion
 
+**Released Hero**:
+A Hero players can actually pick. deadlock-api also lists unreleased and test heroes; the bot ignores them and the Abilities only they own.
+_Avoid_: active hero, live hero
+
+**Roster-wide Ability**:
+An Ability every Released Hero has (Mantle, Dash, Jump, Slide, Parry, Knocked off Zipline). It belongs to no single Hero.
+_Avoid_: generic ability, shared ability
+
 **Scaling**:
 How much a stat grows with another stat (spirit power, light melee, ...), shown as a multiplier such as "✕0.60 spirit".
 _Avoid_: ratio, coefficient
@@ -23,6 +31,19 @@ _Avoid_: ratio, coefficient
 **Upgrade Tier**:
 One of an Ability's three improvements, costing 1, 2 and 5 ability points.
 _Avoid_: level, rank
+
+## Lookup
+
+**Catalog**:
+The searchable set of Items, Abilities and Released Heroes the bot currently knows, refreshed from deadlock-api.
+_Avoid_: cache, index, database
+
+**Suggestion**:
+One autocomplete choice: the label a user sees and the key that identifies exactly one Item or Ability.
+_Avoid_: option, result
+
+**Hero Browsing**:
+Typing the start of a Released Hero's name in `/ability` to list that Hero's Abilities instead of searching by Ability name.
 
 ## Presentation
 

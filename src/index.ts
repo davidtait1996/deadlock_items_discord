@@ -5,7 +5,7 @@ import {
   Interaction,
   Events,
 } from "discord.js";
-import { initItemCache } from "./lib/itemCache.js";
+import { startCatalogRefresh } from "./catalog/live.js";
 import { closeBrowser } from "./card/pngAdapter.js";
 import * as itemCommand from "./commands/item.js";
 import * as abilityCommand from "./commands/ability.js";
@@ -17,7 +17,7 @@ const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
 client.once(Events.ClientReady, async (c) => {
   console.log(`[bot] Logged in as ${c.user.tag}`);
-  await initItemCache();
+  await startCatalogRefresh();
 });
 
 client.on(Events.InteractionCreate, async (interaction: Interaction) => {

@@ -29,6 +29,9 @@ export interface DeadlockHero {
   id: number;
   class_name: string;
   name: string;
+  /** Released heroes are player_selectable and not disabled. */
+  player_selectable?: boolean;
+  disabled?: boolean;
   starting_stats?: Record<string, HeroStartingStat>;
   items?: HeroItems;
   images?: HeroImages;
