@@ -100,6 +100,33 @@ describe("describeAbility", () => {
     expect(card.upgrades[2].lines).toContain("Increased Impact Damage Spirit Scaling by ×0.25");
   });
 
+  it("keeps words apart where the game inlines an icon", () => {
+    expect(ability("Flying Slash").description).toBe(
+      "Throw a grappling hook to reel yourself towards an enemy, dealing melee damage and slowing the target when you arrive.",
+    );
+    const bola = { ...abilities["Dash"], description: { desc: 'the bola <Panel class="AbilityPropertyIcon prop_move_speed"> <span class="highlight">Slows</span> and' } };
+    expect(describeAbility(bola, undefined).description).toBe("the bola Slows and");
+  });
+
+  it("keeps the game's line and paragraph breaks", () => {
+    expect(ability("Powder Keg").description).toBe(
+      "Throw a barrel that explodes after a delay, dealing spirit damage, setting enemies on fire and applying knockup.\n\n" +
+        "The barrel can be detonated early by being shot, melee'd, or detonated by another barrel.\n\n" +
+        "The burn stacks, so overlapping barrels burn for their combined damage.\n" +
+        "Can be Alt-Cast to place the barrel in front of Holliday.",
+    );
+  });
+
+  it("splits a written tier description into one upgrade line per bonus", () => {
+    expect(ability("Powder Keg").upgrades[2].lines).toEqual([
+      "+40 Impact Damage",
+      "+13.3333 Burn Damage per Second",
+      "-5s Charge Time",
+      "Improved Spirit Scaling",
+    ]);
+    expect(ability("Flying Slash").upgrades[2].lines).toEqual(["Alt-Cast to Grapple allies", "+8m Cast Range", "Gains 1 extra charge"]);
+  });
+
   it("handles a generic ability with no tooltip details or upgrades", () => {
     const card = ability("Dash");
     expect(card).toMatchObject({ name: "Dash", heroName: "Infernus", upgrades: [] });

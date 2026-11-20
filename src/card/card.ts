@@ -2,8 +2,9 @@ import type { DeadlockHero, DeadlockItem, ItemProperty, TooltipSection } from ".
 
 /**
  * A Card is the display-ready description of one shop item or one hero ability:
- * every string is finished plain text (no HTML, no entities), and colours are
- * semantic Accents. Adapters (PNG, Discord embed) only lay it out.
+ * every string is finished plain text (no HTML, no entities; descriptions may
+ * contain "\n" line breaks), and colours are semantic Accents. Adapters (PNG,
+ * Discord embed) only lay it out.
  */
 export type Card = ItemCard | AbilityCard;
 
@@ -37,6 +38,7 @@ export interface AbilityStat extends CardStat {
 export interface AbilityUpgrade {
   /** Ability points to unlock this tier. */
   cost: number;
+  /** One bonus per line. */
   lines: string[];
 }
 
@@ -168,7 +170,7 @@ export function describeAbility(ability: DeadlockItem, hero: DeadlockHero | unde
   const upgrades = (ability.upgrades ?? []).slice(0, 3).map((u, i): AbilityUpgrade => {
     const prewritten = tierDescs[i];
     const lines = prewritten
-      ? [plainText(prewritten)]
+      ? plainText(prewritten).split("\n").filter(Boolean)
       : (u.property_upgrades ?? []).map((pu) => upgradeLine(pu, propLabels));
     return { cost: UPGRADE_COSTS[i] ?? i + 1, lines };
   });
@@ -254,9 +256,24 @@ function splitCamelCase(s: string): string {
   return s.replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").replace(/([a-z])([A-Z])/g, "$1 $2");
 }
 
-/** API rich text (tags, inline SVG icons, entities) → plain text. */
+/**
+ * API rich text → plain text. Inline icons (`<svg>`, `<img>`, `<Panel>`) sit between
+ * words, so they become a space; `<br>` becomes a newline, so paragraphs ("\n\n")
+ * and bonus lists ("\n") survive. Highlight spans vanish without a space so
+ * "-<span>5</span>s" stays "-5s".
+ */
 function plainText(html: string): string {
-  return decodeEntities(html.replace(/<svg[\s\S]*?<\/svg>/gi, "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim());
+  const text = html
+    .replace(/<svg[\s\S]*?<\/svg>/gi, " ")
+    .replace(/<(img|Panel)\b[^>]*>/gi, " ")
+    .replace(/\s+/g, " ")
+    .replace(/<\/?br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "");
+  return decodeEntities(text)
+    .replace(/[ \t]+/g, " ")
+    .replace(/ *\n */g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 const NAMED_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };

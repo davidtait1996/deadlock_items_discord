@@ -112,7 +112,7 @@ function itemHtml(card: ItemCard): string {
   .meta-item { flex: 1; padding: 8px 12px; font-size: 12px; color: #aaa; border-right: 1px solid #ffffff18; }
   .meta-item:last-child { border-right: none; }
   .meta-item strong { display: block; font-size: 14px; color: white; }
-  .desc { padding: 10px 14px; font-size: 13px; color: #ccc; line-height: 1.5; border-bottom: 1px solid #ffffff18; }
+  .desc { padding: 10px 14px; font-size: 13px; color: #ccc; line-height: 1.5; border-bottom: 1px solid #ffffff18; white-space: pre-line; }
   .section-title { font-size: 11px; font-weight: 700; color: ${color}; text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 14px 4px; }
   .stat-row { display: flex; justify-content: space-between; padding: 3px 14px; font-size: 13px; }
   .stat-label { color: #bbb; }
@@ -177,7 +177,7 @@ function abilityHtml(card: AbilityCard): string {
   .header-name { font-size: 20px; font-weight: 700; color: ${color}; line-height: 1.2; }
   .header-hero { font-size: 12px; color: #aaa; margin-top: 2px; }
   .hero-icon { width: 40px; height: 40px; object-fit: cover; border-radius: 50%; border: 1px solid ${color}55; flex-shrink: 0; }
-  .desc { padding: 12px 16px; font-size: 13px; color: #ccc; line-height: 1.55; border-bottom: 1px solid #ffffff18; }
+  .desc { padding: 12px 16px; font-size: 13px; color: #ccc; line-height: 1.55; border-bottom: 1px solid #ffffff18; white-space: pre-line; }
   .section-title { font-size: 11px; font-weight: 700; color: ${color}; text-transform: uppercase; letter-spacing: 0.08em; padding: 10px 16px 6px; }
   .stats-grid { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 12px; }
   .stat-box { background: #0e1015; border: 1px solid ${color}55; border-radius: 6px; padding: 8px 12px; min-width: 100px; flex: 1; text-align: center; }
