@@ -6,9 +6,10 @@ import {
   InteractionContextType,
   SlashCommandBuilder,
 } from "discord.js";
-import { searchAbilities, searchHeroes, getAbilitiesByHero, getAbilityByName } from "../lib/itemCache.js";
-import { buildItemEmbed } from "../lib/itemEmbed.js";
-import { renderAbilityCard } from "../lib/cardRenderer.js";
+import { searchAbilities, searchHeroes, getAbilitiesByHero, getAbilityByName, getHeroById } from "../lib/itemCache.js";
+import { describeAbility } from "../card/card.js";
+import { renderCardPng } from "../card/pngAdapter.js";
+import { cardEmbed } from "../card/embedAdapter.js";
 
 export const data = new SlashCommandBuilder()
   .setName("ability")
@@ -58,13 +59,13 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
 
   await interaction.deferReply();
 
+  const heroId = ability.hero ?? ability.heroes?.[0];
+  const card = describeAbility(ability, heroId != null ? getHeroById(heroId) : undefined);
   try {
-    const imageBuffer = await renderAbilityCard(ability);
-    const attachment = new AttachmentBuilder(imageBuffer, { name: "card.png" });
+    const attachment = new AttachmentBuilder(await renderCardPng(card), { name: "card.png" });
     await interaction.editReply({ files: [attachment] });
   } catch (err) {
     console.error("[card] Render failed, falling back to embed:", err);
-    const embed = buildItemEmbed(ability);
-    await interaction.editReply({ embeds: [embed] });
+    await interaction.editReply({ embeds: [cardEmbed(card)] });
   }
 }

@@ -1,0 +1,537 @@
+{
+  "Infernus": {
+    "id": 1,
+    "class_name": "hero_inferno",
+    "name": "Infernus",
+    "starting_stats": {
+      "max_move_speed": {
+        "value": 6.7,
+        "display_stat_name": "EMaxMoveSpeed"
+      },
+      "sprint_speed": {
+        "value": 1.6,
+        "display_stat_name": "ESprintSpeed"
+      },
+      "crouch_speed": {
+        "value": 4.75,
+        "display_stat_name": "ECrouchSpeed"
+      },
+      "move_acceleration": {
+        "value": 4,
+        "display_stat_name": "EMoveAcceleration"
+      },
+      "light_melee_damage": {
+        "value": 50,
+        "display_stat_name": "ELightMeleeDamage"
+      },
+      "heavy_melee_damage": {
+        "value": 116,
+        "display_stat_name": "EHeavyMeleeDamage"
+      },
+      "max_health": {
+        "value": 830,
+        "display_stat_name": "EMaxHealth"
+      },
+      "weapon_power": {
+        "value": 0,
+        "display_stat_name": "EWeaponPower"
+      },
+      "reload_speed": {
+        "value": 1,
+        "display_stat_name": "EReloadSpeed"
+      },
+      "weapon_power_scale": {
+        "value": 1,
+        "display_stat_name": "EWeaponPowerScale"
+      },
+      "proc_build_up_rate_scale": {
+        "value": 1,
+        "display_stat_name": "EProcBuildUpRateScale"
+      },
+      "stamina": {
+        "value": 3,
+        "display_stat_name": "EStamina"
+      },
+      "base_health_regen": {
+        "value": 2,
+        "display_stat_name": "EBaseHealthRegen"
+      },
+      "stamina_regen_per_second": {
+        "value": 0.222222,
+        "display_stat_name": "EStaminaRegenPerSecond"
+      },
+      "ability_resource_max": {
+        "value": 0,
+        "display_stat_name": "EAbilityResourceMax"
+      },
+      "ability_resource_regen_per_second": {
+        "value": 0,
+        "display_stat_name": "EAbilityResourceRegenPerSecond"
+      },
+      "crit_damage_received_scale": {
+        "value": 1,
+        "display_stat_name": "ECritDamageReceivedScale"
+      },
+      "tech_duration": {
+        "value": 1,
+        "display_stat_name": "ETechDuration"
+      },
+      "tech_range": {
+        "value": 1,
+        "display_stat_name": "ETechRange"
+      },
+      "ground_dash_distance_in_meters": {
+        "value": 10,
+        "display_stat_name": "EGroundDashDistanceInMeters"
+      },
+      "ground_dash_duration": {
+        "value": 0.68,
+        "display_stat_name": "EGroundDashDuration"
+      },
+      "air_dash_distance_in_meters": {
+        "value": 8,
+        "display_stat_name": "EAirDashDistanceInMeters"
+      },
+      "air_dash_duration": {
+        "value": 0.47,
+        "display_stat_name": "EAirDashDuration"
+      },
+      "ooc_health_regen": {
+        "value": 0,
+        "display_stat_name": "EOOCHealthRegen"
+      }
+    },
+    "images": {
+      "icon_image_small": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/inferno_sm.png",
+      "icon_image_small_webp": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/inferno_sm.webp"
+    }
+  },
+  "Abrams": {
+    "id": 6,
+    "class_name": "hero_atlas",
+    "name": "Abrams",
+    "starting_stats": {
+      "max_move_speed": {
+        "value": 6.4,
+        "display_stat_name": "EMaxMoveSpeed"
+      },
+      "sprint_speed": {
+        "value": 1.6,
+        "display_stat_name": "ESprintSpeed"
+      },
+      "crouch_speed": {
+        "value": 4.75,
+        "display_stat_name": "ECrouchSpeed"
+      },
+      "move_acceleration": {
+        "value": 4,
+        "display_stat_name": "EMoveAcceleration"
+      },
+      "light_melee_damage": {
+        "value": 50,
+        "display_stat_name": "ELightMeleeDamage"
+      },
+      "heavy_melee_damage": {
+        "value": 116,
+        "display_stat_name": "EHeavyMeleeDamage"
+      },
+      "max_health": {
+        "value": 800,
+        "display_stat_name": "EMaxHealth"
+      },
+      "weapon_power": {
+        "value": 0,
+        "display_stat_name": "EWeaponPower"
+      },
+      "reload_speed": {
+        "value": 1,
+        "display_stat_name": "EReloadSpeed"
+      },
+      "weapon_power_scale": {
+        "value": 1,
+        "display_stat_name": "EWeaponPowerScale"
+      },
+      "proc_build_up_rate_scale": {
+        "value": 1,
+        "display_stat_name": "EProcBuildUpRateScale"
+      },
+      "stamina": {
+        "value": 3,
+        "display_stat_name": "EStamina"
+      },
+      "base_health_regen": {
+        "value": 1.5,
+        "display_stat_name": "EBaseHealthRegen"
+      },
+      "stamina_regen_per_second": {
+        "value": 0.222222,
+        "display_stat_name": "EStaminaRegenPerSecond"
+      },
+      "ability_resource_max": {
+        "value": 0,
+        "display_stat_name": "EAbilityResourceMax"
+      },
+      "ability_resource_regen_per_second": {
+        "value": 0,
+        "display_stat_name": "EAbilityResourceRegenPerSecond"
+      },
+      "crit_damage_received_scale": {
+        "value": 1,
+        "display_stat_name": "ECritDamageReceivedScale"
+      },
+      "tech_duration": {
+        "value": 1,
+        "display_stat_name": "ETechDuration"
+      },
+      "tech_range": {
+        "value": 1,
+        "display_stat_name": "ETechRange"
+      },
+      "ground_dash_distance_in_meters": {
+        "value": 10,
+        "display_stat_name": "EGroundDashDistanceInMeters"
+      },
+      "ground_dash_duration": {
+        "value": 0.72,
+        "display_stat_name": "EGroundDashDuration"
+      },
+      "air_dash_distance_in_meters": {
+        "value": 8,
+        "display_stat_name": "EAirDashDistanceInMeters"
+      },
+      "air_dash_duration": {
+        "value": 0.51,
+        "display_stat_name": "EAirDashDuration"
+      },
+      "ooc_health_regen": {
+        "value": 0,
+        "display_stat_name": "EOOCHealthRegen"
+      }
+    },
+    "images": {
+      "icon_image_small": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/bull_sm.png",
+      "icon_image_small_webp": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/bull_sm.webp"
+    }
+  },
+  "Holliday": {
+    "id": 14,
+    "class_name": "hero_astro",
+    "name": "Holliday",
+    "starting_stats": {
+      "max_move_speed": {
+        "value": 8.2,
+        "display_stat_name": "EMaxMoveSpeed"
+      },
+      "sprint_speed": {
+        "value": 1.6,
+        "display_stat_name": "ESprintSpeed"
+      },
+      "crouch_speed": {
+        "value": 4.75,
+        "display_stat_name": "ECrouchSpeed"
+      },
+      "move_acceleration": {
+        "value": 4,
+        "display_stat_name": "EMoveAcceleration"
+      },
+      "light_melee_damage": {
+        "value": 50,
+        "display_stat_name": "ELightMeleeDamage"
+      },
+      "heavy_melee_damage": {
+        "value": 116,
+        "display_stat_name": "EHeavyMeleeDamage"
+      },
+      "max_health": {
+        "value": 780,
+        "display_stat_name": "EMaxHealth"
+      },
+      "weapon_power": {
+        "value": 0,
+        "display_stat_name": "EWeaponPower"
+      },
+      "reload_speed": {
+        "value": 1,
+        "display_stat_name": "EReloadSpeed"
+      },
+      "weapon_power_scale": {
+        "value": 1,
+        "display_stat_name": "EWeaponPowerScale"
+      },
+      "proc_build_up_rate_scale": {
+        "value": 1,
+        "display_stat_name": "EProcBuildUpRateScale"
+      },
+      "stamina": {
+        "value": 2,
+        "display_stat_name": "EStamina"
+      },
+      "base_health_regen": {
+        "value": 2,
+        "display_stat_name": "EBaseHealthRegen"
+      },
+      "stamina_regen_per_second": {
+        "value": 0.222222,
+        "display_stat_name": "EStaminaRegenPerSecond"
+      },
+      "ability_resource_max": {
+        "value": 0,
+        "display_stat_name": "EAbilityResourceMax"
+      },
+      "ability_resource_regen_per_second": {
+        "value": 0,
+        "display_stat_name": "EAbilityResourceRegenPerSecond"
+      },
+      "crit_damage_received_scale": {
+        "value": 1,
+        "display_stat_name": "ECritDamageReceivedScale"
+      },
+      "tech_duration": {
+        "value": 1,
+        "display_stat_name": "ETechDuration"
+      },
+      "tech_range": {
+        "value": 1,
+        "display_stat_name": "ETechRange"
+      },
+      "ground_dash_distance_in_meters": {
+        "value": 10,
+        "display_stat_name": "EGroundDashDistanceInMeters"
+      },
+      "ground_dash_duration": {
+        "value": 0.62,
+        "display_stat_name": "EGroundDashDuration"
+      },
+      "air_dash_distance_in_meters": {
+        "value": 8,
+        "display_stat_name": "EAirDashDistanceInMeters"
+      },
+      "air_dash_duration": {
+        "value": 0.43,
+        "display_stat_name": "EAirDashDuration"
+      },
+      "ooc_health_regen": {
+        "value": 0,
+        "display_stat_name": "EOOCHealthRegen"
+      }
+    },
+    "images": {
+      "icon_image_small": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/astro_sm.png",
+      "icon_image_small_webp": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/astro_sm.webp"
+    }
+  },
+  "Bebop": {
+    "id": 15,
+    "class_name": "hero_bebop",
+    "name": "Bebop",
+    "starting_stats": {
+      "max_move_speed": {
+        "value": 6.45,
+        "display_stat_name": "EMaxMoveSpeed"
+      },
+      "sprint_speed": {
+        "value": 4,
+        "display_stat_name": "ESprintSpeed"
+      },
+      "crouch_speed": {
+        "value": 4.75,
+        "display_stat_name": "ECrouchSpeed"
+      },
+      "move_acceleration": {
+        "value": 4,
+        "display_stat_name": "EMoveAcceleration"
+      },
+      "light_melee_damage": {
+        "value": 63,
+        "display_stat_name": "ELightMeleeDamage"
+      },
+      "heavy_melee_damage": {
+        "value": 116,
+        "display_stat_name": "EHeavyMeleeDamage"
+      },
+      "max_health": {
+        "value": 880,
+        "display_stat_name": "EMaxHealth"
+      },
+      "weapon_power": {
+        "value": 0,
+        "display_stat_name": "EWeaponPower"
+      },
+      "reload_speed": {
+        "value": 1,
+        "display_stat_name": "EReloadSpeed"
+      },
+      "weapon_power_scale": {
+        "value": 1,
+        "display_stat_name": "EWeaponPowerScale"
+      },
+      "proc_build_up_rate_scale": {
+        "value": 1,
+        "display_stat_name": "EProcBuildUpRateScale"
+      },
+      "stamina": {
+        "value": 3,
+        "display_stat_name": "EStamina"
+      },
+      "base_health_regen": {
+        "value": 2.5,
+        "display_stat_name": "EBaseHealthRegen"
+      },
+      "stamina_regen_per_second": {
+        "value": 0.181818,
+        "display_stat_name": "EStaminaRegenPerSecond"
+      },
+      "ability_resource_max": {
+        "value": 0,
+        "display_stat_name": "EAbilityResourceMax"
+      },
+      "ability_resource_regen_per_second": {
+        "value": 0,
+        "display_stat_name": "EAbilityResourceRegenPerSecond"
+      },
+      "crit_damage_received_scale": {
+        "value": 1,
+        "display_stat_name": "ECritDamageReceivedScale"
+      },
+      "tech_duration": {
+        "value": 1,
+        "display_stat_name": "ETechDuration"
+      },
+      "tech_range": {
+        "value": 1,
+        "display_stat_name": "ETechRange"
+      },
+      "ground_dash_distance_in_meters": {
+        "value": 10,
+        "display_stat_name": "EGroundDashDistanceInMeters"
+      },
+      "ground_dash_duration": {
+        "value": 0.72,
+        "display_stat_name": "EGroundDashDuration"
+      },
+      "air_dash_distance_in_meters": {
+        "value": 8,
+        "display_stat_name": "EAirDashDistanceInMeters"
+      },
+      "air_dash_duration": {
+        "value": 0.51,
+        "display_stat_name": "EAirDashDuration"
+      },
+      "ooc_health_regen": {
+        "value": 0,
+        "display_stat_name": "EOOCHealthRegen"
+      }
+    },
+    "images": {
+      "icon_image_small": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/bebop_sm.png",
+      "icon_image_small_webp": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/bebop_sm.webp"
+    }
+  },
+  "Yamato": {
+    "id": 27,
+    "class_name": "hero_yamato",
+    "name": "Yamato",
+    "starting_stats": {
+      "max_move_speed": {
+        "value": 8.2,
+        "display_stat_name": "EMaxMoveSpeed"
+      },
+      "sprint_speed": {
+        "value": 1.6,
+        "display_stat_name": "ESprintSpeed"
+      },
+      "crouch_speed": {
+        "value": 4.75,
+        "display_stat_name": "ECrouchSpeed"
+      },
+      "move_acceleration": {
+        "value": 4,
+        "display_stat_name": "EMoveAcceleration"
+      },
+      "light_melee_damage": {
+        "value": 55,
+        "display_stat_name": "ELightMeleeDamage"
+      },
+      "heavy_melee_damage": {
+        "value": 128,
+        "display_stat_name": "EHeavyMeleeDamage"
+      },
+      "max_health": {
+        "value": 730,
+        "display_stat_name": "EMaxHealth"
+      },
+      "weapon_power": {
+        "value": 0,
+        "display_stat_name": "EWeaponPower"
+      },
+      "reload_speed": {
+        "value": 1,
+        "display_stat_name": "EReloadSpeed"
+      },
+      "weapon_power_scale": {
+        "value": 1,
+        "display_stat_name": "EWeaponPowerScale"
+      },
+      "proc_build_up_rate_scale": {
+        "value": 1,
+        "display_stat_name": "EProcBuildUpRateScale"
+      },
+      "stamina": {
+        "value": 3,
+        "display_stat_name": "EStamina"
+      },
+      "base_health_regen": {
+        "value": 1,
+        "display_stat_name": "EBaseHealthRegen"
+      },
+      "stamina_regen_per_second": {
+        "value": 0.222222,
+        "display_stat_name": "EStaminaRegenPerSecond"
+      },
+      "ability_resource_max": {
+        "value": 0,
+        "display_stat_name": "EAbilityResourceMax"
+      },
+      "ability_resource_regen_per_second": {
+        "value": 0,
+        "display_stat_name": "EAbilityResourceRegenPerSecond"
+      },
+      "crit_damage_received_scale": {
+        "value": 1,
+        "display_stat_name": "ECritDamageReceivedScale"
+      },
+      "tech_duration": {
+        "value": 1,
+        "display_stat_name": "ETechDuration"
+      },
+      "tech_range": {
+        "value": 1,
+        "display_stat_name": "ETechRange"
+      },
+      "ground_dash_distance_in_meters": {
+        "value": 10,
+        "display_stat_name": "EGroundDashDistanceInMeters"
+      },
+      "ground_dash_duration": {
+        "value": 0.68,
+        "display_stat_name": "EGroundDashDuration"
+      },
+      "air_dash_distance_in_meters": {
+        "value": 8,
+        "display_stat_name": "EAirDashDistanceInMeters"
+      },
+      "air_dash_duration": {
+        "value": 0.47,
+        "display_stat_name": "EAirDashDuration"
+      },
+      "ooc_health_regen": {
+        "value": 0,
+        "display_stat_name": "EOOCHealthRegen"
+      }
+    },
+    "images": {
+      "icon_image_small": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/yamato_sm.png",
+      "icon_image_small_webp": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/yamato_sm.webp"
+    }
+  }
+}

@@ -6,7 +6,7 @@ import {
   Events,
 } from "discord.js";
 import { initItemCache } from "./lib/itemCache.js";
-import { closeBrowser } from "./lib/cardRenderer.js";
+import { closeBrowser } from "./card/pngAdapter.js";
 import * as itemCommand from "./commands/item.js";
 import * as abilityCommand from "./commands/ability.js";
 
