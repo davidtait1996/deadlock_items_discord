@@ -35,7 +35,7 @@ _Avoid_: level, rank
 ## Lookup
 
 **Catalog**:
-The searchable set of Items, Abilities and Released Heroes the bot currently knows, refreshed from deadlock-api.
+The searchable set of Items, Abilities and Released Heroes the bot currently knows, refreshed from deadlock-api. Each Hero's basic melee attack is left out: it has nothing worth showing.
 _Avoid_: cache, index, database
 
 **Suggestion**:

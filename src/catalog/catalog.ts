@@ -52,8 +52,15 @@ export function buildCatalog(allItems: DeadlockItem[], allHeroes: DeadlockHero[]
     }
   }
   const sortHeroName = (a: DeadlockItem) => heroById.get(a.hero ?? a.heroes?.[0] ?? -1)?.name ?? "";
+  // Every hero's basic melee is its own "Melee" ability with nothing to show; leave them out.
   const abilities = named
-    .filter((i) => i.type === "ability" && (i.heroes?.length ?? 0) > 0 && !i.name.includes("_") && releasedOwners(i).length > 0)
+    .filter((i) =>
+      i.type === "ability" &&
+      i.ability_type !== "melee" &&
+      (i.heroes?.length ?? 0) > 0 &&
+      !i.name.includes("_") &&
+      releasedOwners(i).length > 0,
+    )
     .sort((a, b) =>
       sortHeroName(a).localeCompare(sortHeroName(b)) ||
       (abilitySlot.get(a.class_name) ?? 99) - (abilitySlot.get(b.class_name) ?? 99),

@@ -104,6 +104,8 @@ export interface DeadlockItem {
   shop_image?: string;
   shop_image_webp?: string;
   type: "weapon" | "ability" | "upgrade" | string;
+  /** For abilities: "signature", "ultimate", "innate", "melee", ... */
+  ability_type?: string;
   item_slot_type?: "weapon" | "vitality" | "spirit" | string;
   item_tier?: number;
   cost?: number;
