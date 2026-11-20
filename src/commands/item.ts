@@ -7,8 +7,9 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 import { searchItems, getItemByName } from "../lib/itemCache.js";
-import { buildItemEmbed } from "../lib/itemEmbed.js";
-import { renderItemCard } from "../lib/cardRenderer.js";
+import { describeItem } from "../card/card.js";
+import { renderCardPng } from "../card/pngAdapter.js";
+import { cardEmbed } from "../card/embedAdapter.js";
 
 export const data = new SlashCommandBuilder()
   .setName("item")
@@ -48,13 +49,12 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
 
   await interaction.deferReply();
 
+  const card = describeItem(item);
   try {
-    const imageBuffer = await renderItemCard(item);
-    const attachment = new AttachmentBuilder(imageBuffer, { name: "card.png" });
+    const attachment = new AttachmentBuilder(await renderCardPng(card), { name: "card.png" });
     await interaction.editReply({ files: [attachment] });
   } catch (err) {
     console.error("[card] Render failed, falling back to embed:", err);
-    const embed = buildItemEmbed(item);
-    await interaction.editReply({ embeds: [embed] });
+    await interaction.editReply({ embeds: [cardEmbed(card)] });
   }
 }
