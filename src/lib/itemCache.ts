@@ -18,8 +18,17 @@ const fuseOptions = {
 };
 
 export async function initItemCache(): Promise<void> {
-  await refreshCache();
-  setInterval(refreshCache, REFRESH_INTERVAL_MS);
+  await safeRefresh();
+  setInterval(safeRefresh, REFRESH_INTERVAL_MS);
+}
+
+// A failed refresh keeps the previous data; an unhandled rejection here would exit the process.
+async function safeRefresh(): Promise<void> {
+  try {
+    await refreshCache();
+  } catch (err) {
+    console.warn("[cache] Refresh failed, keeping previous data:", err);
+  }
 }
 
 async function refreshCache(): Promise<void> {
