@@ -44,6 +44,8 @@ describe("describeItem", () => {
     expect(stats).toHaveLength(8);
     expect(stats[0]).toEqual({ label: "Cooldown", value: "40s" });
     expect(stats).toContainEqual({ label: "Proc Chance", value: "20%" });
+    // The API sends "10m" with postfix "m"; the unit appears once.
+    expect(stats).toContainEqual({ label: "Jump Radius", value: "10m" });
     expect(stats.every((s) => s.value !== "0" && s.value !== "-1")).toBe(true);
   });
 
