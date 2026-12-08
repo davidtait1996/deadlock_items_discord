@@ -20,12 +20,12 @@ export interface ItemStat extends CardStat {
   scaling?: string;
 }
 
-/** One paragraph of an effect, with the numbers the game shows under it. */
+/** An Effect Paragraph: one paragraph of an Effect, with the numbers the game shows under it. */
 export interface ItemEffectBlock {
   text?: string;
-  /** The headline numbers, drawn large. */
+  /** Highlights: the paragraph's headline numbers. */
   highlights: ItemStat[];
-  /** Status effects it applies ("Silenced"). */
+  /** Statuses it applies ("Silenced"). */
   statuses: string[];
   stats: ItemStat[];
 }
@@ -172,10 +172,10 @@ function dedupe(stats: ItemStat[]): ItemStat[] {
   return stats.filter((s) => !seen.has(s.label) && seen.add(s.label));
 }
 
-/** Hidden like the game hides it: zero, or the property's own "disabled" value. */
+/** Hidden like the game hides it: zero, the -1 "unset" sentinel, or the property's own "disabled" value. */
 function isHidden(p: ItemProperty): boolean {
   const n = parseFloat(String(p.value));
-  if (p.value === "" || p.value == null || n === 0) return true;
+  if (p.value === "" || p.value == null || n === 0 || n === -1) return true;
   return p.disable_value != null && p.disable_value !== "" && String(p.value) === String(p.disable_value);
 }
 

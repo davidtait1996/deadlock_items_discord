@@ -81,6 +81,39 @@ describe("describeItem", () => {
     expect(all.every((s) => s.value !== "0" && s.value !== "-1")).toBe(true);
   });
 
+  const innateOnly = (properties: NonNullable<(typeof items)[string]["properties"]>) =>
+    describeItem({
+      ...items["Melee Lifesteal"],
+      properties,
+      tooltip_sections: [{ section_type: "innate", section_attributes: [{ properties: Object.keys(properties) }] }],
+    }).innate;
+
+  it("hides the -1 sentinel and each property's own disabled value", () => {
+    expect(
+      innateOnly({
+        Unset: { value: -1, label: "Unset" },
+        Disabled: { value: 3, label: "Disabled", disable_value: 3 },
+        Enabled: { value: 4, label: "Enabled", disable_value: 3 },
+      }),
+    ).toEqual([{ label: "Enabled", value: "4" }]);
+  });
+
+  it("signs innate bonuses with a minus prefix", () => {
+    expect(innateOnly({ Slow: { value: 15, label: "Move Speed", postfix: "%", prefix: "-" } })).toEqual([
+      { label: "Move Speed", value: "-15%" },
+    ]);
+  });
+
+  it("pulls an active's cooldown into its header (Colossus)", () => {
+    const card = describeItem(items["Colossus"]);
+    expect(card.innate.length).toBeGreaterThan(0);
+    expect(card.innate.every((s) => /^[+-]/.test(s.value))).toBe(true);
+    const [active] = card.effects;
+    expect(active.kind).toBe("active");
+    expect(active.cooldown).toBeDefined();
+    expect(active.blocks.flatMap((b) => [...b.highlights, ...b.stats]).map((s) => s.label)).not.toContain("Cooldown");
+  });
+
   it("decodes HTML entities in labels", () => {
     const card = describeItem({
       ...items["Melee Lifesteal"],
@@ -159,6 +192,18 @@ describe("describeAbility", () => {
       "Improved Spirit Scaling",
     ]);
     expect(ability("Flying Slash").upgrades[2].lines).toEqual(["Alt-Cast to Grapple allies", "+8m Cast Range", "Gains 1 extra charge"]);
+  });
+
+  it("shows boon scaling as a per-boon bonus", () => {
+    const boon = {
+      ...abilities["Dash"],
+      properties: {
+        Bonus: { value: 10, label: "Bonus Damage", scale_function: { stat_scale: 2, specific_stat_scale_type: "ELevelUpBoons" } },
+      },
+    };
+    expect(describeAbility(boon, undefined).stats).toEqual([
+      { label: "Bonus Damage", value: "10", scaling: "+2 per boon", tone: "ability" },
+    ]);
   });
 
   it("handles a heroless, roster-wide ability with no tooltip details or upgrades", () => {
