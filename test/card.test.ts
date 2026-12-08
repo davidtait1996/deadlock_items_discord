@@ -44,6 +44,8 @@ describe("describeItem", () => {
     expect(stats).toHaveLength(8);
     expect(stats[0]).toEqual({ label: "Cooldown", value: "40s" });
     expect(stats).toContainEqual({ label: "Proc Chance", value: "20%" });
+    // The API sends "10m" with postfix "m"; the unit appears once.
+    expect(stats).toContainEqual({ label: "Jump Radius", value: "10m" });
     expect(stats.every((s) => s.value !== "0" && s.value !== "-1")).toBe(true);
   });
 
@@ -127,9 +129,11 @@ describe("describeAbility", () => {
     expect(ability("Flying Slash").upgrades[2].lines).toEqual(["Alt-Cast to Grapple allies", "+8m Cast Range", "Gains 1 extra charge"]);
   });
 
-  it("handles a generic ability with no tooltip details or upgrades", () => {
-    const card = ability("Dash");
-    expect(card).toMatchObject({ name: "Dash", heroName: "Infernus", upgrades: [] });
+  it("handles a heroless, roster-wide ability with no tooltip details or upgrades", () => {
+    const card = describeAbility(abilities["Dash"], undefined);
+    expect(card).toMatchObject({ name: "Dash", upgrades: [] });
+    expect(card.heroName).toBeUndefined();
+    expect(card.heroIconUrl).toBeUndefined();
     expect(card.imageUrl).toBeUndefined();
     expect(card.stats).toEqual([{ label: "Duration", value: "0.6s", tone: "ability" }]);
   });

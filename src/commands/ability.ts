@@ -6,7 +6,7 @@ import {
   InteractionContextType,
   SlashCommandBuilder,
 } from "discord.js";
-import { searchAbilities, searchHeroes, getAbilitiesByHero, getAbilityByName, getHeroById } from "../lib/itemCache.js";
+import { catalog } from "../catalog/live.js";
 import { describeAbility } from "../card/card.js";
 import { renderCardPng } from "../card/pngAdapter.js";
 import { cardEmbed } from "../card/embedAdapter.js";
@@ -25,30 +25,19 @@ export const data = new SlashCommandBuilder()
   );
 
 export async function autocomplete(interaction: AutocompleteInteraction): Promise<void> {
-  const query = interaction.options.getFocused();
-
-  const heroMatch = query.length >= 2 ? searchHeroes(query, 1)[0] : null;
-  const isHeroQuery = heroMatch?.name.toLowerCase().startsWith(query.toLowerCase()) ?? false;
-
-  if (isHeroQuery) {
-    const heroAbilities = getAbilitiesByHero(heroMatch!.id);
-    await interaction.respond(
-      heroAbilities.slice(0, 25).map((a) => ({ name: `${heroMatch!.name} • ${a.name}`, value: a.name }))
-    );
-    return;
-  }
-
-  const results = searchAbilities(query, 25);
-  await interaction.respond(results.map((a) => ({ name: a.name, value: a.name })));
+  const suggestions = catalog().suggestAbilities(interaction.options.getFocused());
+  await interaction.respond(suggestions.map((s) => ({ name: s.label, value: s.key })));
 }
 
 export async function execute(interaction: ChatInputCommandInteraction): Promise<void> {
-  const name = interaction.options.getString("name", true);
-  const ability = getAbilityByName(name);
+  // A picked suggestion sends its key; a typed value is matched by exact name.
+  const input = interaction.options.getString("name", true);
+  const current = catalog();
+  const ability = current.findAbility(input);
 
   if (!ability) {
     await interaction.reply({
-      content: `No ability found matching **${name}**. Try using the autocomplete suggestions.`,
+      content: `No ability found matching **${input}**. Try using the autocomplete suggestions.`,
       ephemeral: true,
     });
     return;
@@ -59,8 +48,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
 
   await interaction.deferReply();
 
-  const heroId = ability.hero ?? ability.heroes?.[0];
-  const card = describeAbility(ability, heroId != null ? getHeroById(heroId) : undefined);
+  const card = describeAbility(ability, current.heroOf(ability));
   try {
     const attachment = new AttachmentBuilder(await renderCardPng(card), { name: "card.png" });
     await interaction.editReply({ files: [attachment] });

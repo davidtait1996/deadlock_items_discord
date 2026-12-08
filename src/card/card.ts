@@ -241,7 +241,9 @@ function formatValue(prop: ItemProperty): string {
   const v = typeof prop.value === "number"
     ? Number.isInteger(prop.value) ? String(prop.value) : prop.value.toFixed(2)
     : prop.value;
-  return decodeEntities(`${v}${prop.postfix ?? ""}`);
+  // Some values already carry their unit ("10m" with postfix "m"); don't add it twice.
+  const postfix = prop.postfix && !String(v).endsWith(prop.postfix) ? prop.postfix : "";
+  return decodeEntities(`${v}${postfix}`);
 }
 
 function isSlotAccent(slot: string): slot is "weapon" | "vitality" | "spirit" {
