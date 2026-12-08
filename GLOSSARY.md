@@ -16,6 +16,14 @@ _Avoid_: skill, spell, signature
 A playable character; owns Abilities and has starting stats that some Ability values scale from.
 _Avoid_: character, champion
 
+**Innate Bonus**:
+A stat an Item grants just by being owned, such as +8% Bullet Resist.
+_Avoid_: base stat, passive stat
+
+**Effect**:
+Something an Item does beyond its Innate Bonuses: a passive that triggers on its own, or an active the player casts. An Item can have several, each with its own text, numbers and cooldown.
+_Avoid_: section, ability (an Ability belongs to a Hero)
+
 **Released Hero**:
 A Hero players can actually pick. deadlock-api also lists unreleased and test heroes; the bot ignores them and the Abilities only they own.
 _Avoid_: active hero, live hero
@@ -52,7 +60,7 @@ The finished, display-ready description of one Item or Ability: exactly what the
 _Avoid_: embed, tooltip, view model
 
 **Item Card**:
-A Card for an Item: name, tier, slot, cost, passive/active text and stats.
+A Card for an Item: name, tier, slot, cost, Innate Bonuses and every Effect.
 
 **Ability Card**:
 A Card for an Ability: name, owning Hero, description, stats with Scaling, and Upgrade Tiers.

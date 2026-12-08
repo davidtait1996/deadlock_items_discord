@@ -15,22 +15,55 @@ describe("describeItem", () => {
       facts: [
         { label: "Category", value: "Weapon" },
         { label: "Cost", value: "6,400 souls" },
-        { label: "Type", value: "Active" },
       ],
     });
     expect(card.imageUrl).toMatch(/capacitor\.webp$/);
   });
 
-  it("carries both passive and active text as plain text", () => {
+  it("lists every effect in tooltip order, as plain text", () => {
     const card = describeItem(items["Capacitor"]);
-    expect(card.passive).toMatch(/^Your bullets have a chance to shock/);
-    expect(card.active).toMatch(/^Launch a projectile/);
-    expect(card.passive).not.toMatch(/[<>]/);
+    expect(card.effects.map((e) => e.kind)).toEqual(["passive", "active"]);
+    expect(card.effects[0].blocks[0].text).toMatch(/^Your bullets have a chance to shock/);
+    expect(card.effects[1].blocks[0].text).toMatch(/^Launch a projectile/);
+    expect(card.effects.flatMap((e) => e.blocks.map((b) => b.text)).join("")).not.toMatch(/[<>]/);
   });
 
-  it("omits the section an item does not have", () => {
-    expect(describeItem(items["Tesla Bullets"]).active).toBeUndefined();
-    expect(describeItem(items["Silence Wave"]).passive).toBeUndefined();
+  it("keeps an item's second passive (Mystic Conduit)", () => {
+    const [aura, heal] = describeItem(items["Mystic Conduit"]).effects;
+    expect(aura.kind).toBe("passive");
+    expect(aura.cooldown).toBeUndefined();
+    expect(aura.blocks[0].highlights).toEqual([
+      { label: "Ability Range", value: "+40%" },
+      { label: "Ability Cooldown Reduction", value: "+40%" },
+    ]);
+    expect(heal).toMatchObject({ kind: "passive", cooldown: "25s" });
+    expect(heal.blocks[0].text).toMatch(/^Dealing significant Damage/);
+    expect(heal.blocks[0].highlights.map((s) => s.label)).toEqual(["Heal Amount", "Heal Radius"]);
+  });
+
+  it("keeps each paragraph of one effect with its own numbers (Shadow Weave)", () => {
+    const [stealth] = describeItem(items["Shadow Weave"]).effects;
+    expect(stealth.blocks).toHaveLength(2);
+    expect(stealth.blocks[0].statuses).toEqual(["Invisible"]);
+    expect(stealth.blocks[1].highlights.map((s) => s.label)).toEqual(["Ambush Weapon Damage", "Ambush Spirit Power"]);
+  });
+
+  it("moves an effect's cooldown into its header and shows spirit scaling", () => {
+    const [active] = describeItem(items["Silence Wave"]).effects;
+    expect(active.cooldown).toBe("42s");
+    expect(active.blocks[0].stats.map((s) => s.label)).not.toContain("Cooldown");
+    expect(active.blocks[0].statuses).toEqual(["Silenced"]);
+    expect(active.blocks[0].highlights[0]).toEqual({ label: "Damage", value: "75", scaling: "✕0.70 spirit" });
+  });
+
+  it("treats an untyped tooltip section as a passive (Berserker)", () => {
+    expect(describeItem(items["Berserker"]).effects.map((e) => e.kind)).toEqual(["passive"]);
+  });
+
+  it("signs innate bonuses and names when a conditional bonus applies", () => {
+    expect(describeItem(items["Shadow Weave"]).innate[0]).toEqual({ label: "Out of Combat Regen", value: "+5" });
+    const [closeRange] = describeItem(items["Close Quarters"]).effects[0].blocks[0].highlights;
+    expect(closeRange).toEqual({ label: "Weapon Damage within Range", value: "+20%" });
   });
 
   it("maps each slot to its accent", () => {
@@ -39,23 +72,22 @@ describe("describeItem", () => {
     expect(describeItem({ ...items["Capacitor"], item_slot_type: undefined }).accent).toBe("neutral");
   });
 
-  it("keeps at most 8 labelled, non-zero stats with formatted values", () => {
-    const { stats } = describeItem(items["Capacitor"]);
-    expect(stats).toHaveLength(8);
-    expect(stats[0]).toEqual({ label: "Cooldown", value: "40s" });
-    expect(stats).toContainEqual({ label: "Proc Chance", value: "20%" });
+  it("keeps only labelled, visible stats with formatted values", () => {
+    const [passive] = describeItem(items["Capacitor"]).effects;
+    const all = [...passive.blocks[0].highlights, ...passive.blocks[0].stats];
+    expect(all).toContainEqual({ label: "Proc Chance", value: "20%" });
     // The API sends "10m" with postfix "m"; the unit appears once.
-    expect(stats).toContainEqual({ label: "Jump Radius", value: "10m" });
-    expect(stats.every((s) => s.value !== "0" && s.value !== "-1")).toBe(true);
+    expect(all).toContainEqual({ label: "Jump Radius", value: "10m" });
+    expect(all.every((s) => s.value !== "0" && s.value !== "-1")).toBe(true);
   });
 
   it("decodes HTML entities in labels", () => {
-    const item = items["Melee Lifesteal"];
     const card = describeItem({
-      ...item,
+      ...items["Melee Lifesteal"],
       properties: { Lifesteal: { value: 10, label: "Bullet &amp; Spirit Lifesteal", postfix: "%" } },
+      tooltip_sections: [{ section_type: "innate", section_attributes: [{ properties: ["Lifesteal"] }] }],
     });
-    expect(card.stats).toEqual([{ label: "Bullet & Spirit Lifesteal", value: "10%" }]);
+    expect(card.innate).toEqual([{ label: "Bullet & Spirit Lifesteal", value: "10%" }]);
   });
 });
 

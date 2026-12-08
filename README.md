@@ -3,7 +3,7 @@
 A Discord bot that answers `/item` and `/ability` with a card for any [Deadlock](https://store.steampowered.com/app/1422450/Deadlock/) shop item or hero ability. It looks like the in-game tooltip, and the data comes live from [deadlock-api](https://deadlock-api.com).
 
 <p>
-  <img src="docs/images/item-card.png" alt="Item card for Capacitor: tier, cost, passive and active text, and stats" width="320">
+  <img src="docs/images/item-card.png" alt="Item card for Mystic Conduit: tier, cost, and both of its passive effects with their numbers and cooldown" width="320">
   &nbsp;
   <img src="docs/images/ability-card.png" alt="Ability card for Holliday's Powder Keg: description, stats with spirit scaling, and upgrade tiers" width="320">
 </p>

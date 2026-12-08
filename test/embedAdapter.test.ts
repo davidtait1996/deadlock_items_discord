@@ -10,8 +10,14 @@ describe("cardEmbed", () => {
     expect(embed.title).toBe("Capacitor");
     expect(embed.color).toBe(0xe8a838);
     expect(embed.thumbnail?.url).toBe(card.imageUrl);
-    expect(embed.fields?.map((f) => f.name)).toEqual(["Category", "Cost", "Type", "Passive", "Active", "Stats"]);
-    expect(embed.fields?.at(-1)?.value.split("\n")).toHaveLength(card.stats.length);
+    expect(embed.fields?.map((f) => f.name)).toEqual(["Category", "Cost", "Stats", "Passive", "Active · 40s cooldown"]);
+    expect(embed.fields?.[2].value).toBe("**+5%** Fire Rate");
+    expect(embed.fields?.[3].value).toContain("**Shock Damage:** 37 (✕0.19 spirit)");
+  });
+
+  it("gives each of an item's effects its own field", () => {
+    const embed = cardEmbed(describeItem(items["Mystic Conduit"])).toJSON();
+    expect(embed.fields?.map((f) => f.name)).toEqual(["Category", "Cost", "Passive", "Passive · 25s cooldown"]);
   });
 
   it("renders an ability with its hero, scaling and upgrade costs", () => {
@@ -26,7 +32,8 @@ describe("cardEmbed", () => {
 
   it("keeps every field within Discord's 1024-character limit", () => {
     const card = describeItem(items["Capacitor"]);
-    const embed = cardEmbed({ ...card, passive: "x".repeat(5000) }).toJSON();
+    const long = { kind: "passive" as const, blocks: [{ text: "x".repeat(5000), highlights: [], statuses: [], stats: [] }] };
+    const embed = cardEmbed({ ...card, effects: [long] }).toJSON();
     expect(embed.fields?.every((f) => f.value.length <= 1024)).toBe(true);
   });
 });
