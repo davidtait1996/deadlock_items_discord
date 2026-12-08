@@ -1,7 +1,7 @@
 import puppeteer, { type Browser } from "puppeteer";
 import { createServer, type Server } from "http";
 import type { AddressInfo } from "net";
-import type { AbilityCard, Accent, Card, ItemCard } from "./card.js";
+import type { AbilityCard, Accent, Card, ItemCard, ItemEffect } from "./card.js";
 
 let browser: Browser | null = null;
 let server: Server | null = null;
@@ -17,7 +17,7 @@ export const ACCENT_HEX: Record<Accent, string> = {
   ability: "#bc8ee8",
 };
 
-const VIEWPORT_WIDTH: Record<Card["kind"], number> = { item: 400, ability: 440 };
+const VIEWPORT_WIDTH: Record<Card["kind"], number> = { item: 420, ability: 440 };
 
 /** Renders a Card to a PNG screenshot of its HTML layout. */
 export async function renderCardPng(card: Card): Promise<Buffer> {
@@ -88,12 +88,13 @@ function esc(text: string): string {
 
 function itemHtml(card: ItemCard): string {
   const color = ACCENT_HEX[card.accent];
-  const stats = card.stats
-    .map((s) => `<div class="stat-row"><span class="stat-label">${esc(s.label)}</span><span class="stat-val">${esc(s.value)}</span></div>`)
-    .join("");
   const facts = card.facts
     .map((f) => `<div class="meta-item">${esc(f.label)}<strong>${esc(f.value)}</strong></div>`)
-    .join("\n    ");
+    .join("");
+  const innate = card.innate
+    .map((s) => `<div class="innate-row"><span class="innate-val">${esc(s.value)}</span><span class="innate-label">${esc(s.label)}</span></div>`)
+    .join("");
+  const effects = card.effects.map(effectHtml).join("");
 
   return `<!DOCTYPE html>
 <html>
@@ -102,21 +103,42 @@ function itemHtml(card: ItemCard): string {
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: 'Segoe UI', Arial, sans-serif; background: transparent; display: inline-block; }
-  .card { width: 360px; background: #16181f; border: 2px solid ${color}; border-radius: 10px; overflow: hidden; color: white; }
-  .header { background: ${color}22; border-bottom: 2px solid ${color}; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
-  .name { font-size: 18px; font-weight: 700; color: ${color}; }
-  .tier-badge { background: ${color}; color: #111; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
-  .image-wrap { background: #0e1015; display: flex; justify-content: center; padding: 12px; border-bottom: 1px solid #ffffff18; }
-  .image-wrap img { max-height: 140px; object-fit: contain; }
-  .meta { display: flex; gap: 0; border-bottom: 1px solid #ffffff18; }
-  .meta-item { flex: 1; padding: 8px 12px; font-size: 12px; color: #aaa; border-right: 1px solid #ffffff18; }
+  .card { width: 380px; background: #16181f; border: 2px solid ${color}; border-radius: 10px; overflow: hidden; color: white; }
+  .header { background: linear-gradient(90deg, ${color}33, ${color}11); border-bottom: 2px solid ${color}; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .name { font-size: 19px; font-weight: 700; color: ${color}; line-height: 1.2; }
+  .tier-badge { background: ${color}; color: #111; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+  .image-wrap { background: radial-gradient(circle at center, ${color}22, #0e1015 70%); display: flex; justify-content: center; padding: 12px; border-bottom: 1px solid #ffffff18; }
+  .image-wrap img { max-height: 120px; object-fit: contain; }
+  .meta { display: flex; border-bottom: 1px solid #ffffff18; }
+  .meta-item { flex: 1; padding: 7px 12px; font-size: 11px; color: #999; border-right: 1px solid #ffffff18; }
   .meta-item:last-child { border-right: none; }
   .meta-item strong { display: block; font-size: 14px; color: white; }
-  .desc { padding: 10px 14px; font-size: 13px; color: #ccc; line-height: 1.5; border-bottom: 1px solid #ffffff18; white-space: pre-line; }
-  .section-title { font-size: 11px; font-weight: 700; color: ${color}; text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 14px 4px; }
-  .stat-row { display: flex; justify-content: space-between; padding: 3px 14px; font-size: 13px; }
-  .stat-label { color: #bbb; }
-  .stat-val { color: ${color}; font-weight: 600; }
+  .innate { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; padding: 10px 14px; background: #0e1015; border-bottom: 1px solid #ffffff18; }
+  .innate-row { display: flex; align-items: baseline; gap: 6px; font-size: 13px; }
+  .innate-val { color: ${color}; font-weight: 700; white-space: nowrap; }
+  .innate-label { color: #ccc; }
+  .effect { margin: 10px 12px; border: 1px solid #ffffff1f; border-radius: 8px; overflow: hidden; background: #1b1e27; }
+  .effect-head { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #ffffff0d; border-bottom: 1px solid #ffffff14; }
+  .kind { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: ${color}; }
+  .effect.active .kind { background: ${color}; color: #111; padding: 1px 7px; border-radius: 3px; }
+  .cooldown { font-size: 12px; color: #ddd; font-weight: 600; }
+  .cooldown span { color: #888; font-weight: 400; margin-right: 4px; }
+  .block { padding: 9px 10px; }
+  .block + .block { border-top: 1px dashed #ffffff1a; }
+  .desc { font-size: 13px; color: #d4d4d4; line-height: 1.45; white-space: pre-line; }
+  .statuses { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .status { font-size: 11px; font-weight: 700; color: #ff8a8a; border: 1px solid #ff8a8a66; background: #ff8a8a14; padding: 1px 8px; border-radius: 10px; }
+  .highlights { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .hl { flex: 1 1 0; min-width: 96px; background: #0e1015; border: 1px solid ${color}55; border-radius: 6px; padding: 6px 8px; text-align: center; }
+  .hl-scale { font-size: 10px; color: ${color}bb; }
+  .hl-val { font-size: 18px; font-weight: 700; color: ${color}; line-height: 1.2; }
+  .hl-label { font-size: 11px; color: #aaa; }
+  .stats { margin-top: 8px; }
+  .stat-row { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; font-size: 12px; }
+  .stat-label { color: #999; }
+  .stat-val { color: #eee; font-weight: 600; white-space: nowrap; }
+  .stat-val em { font-style: normal; color: ${color}bb; font-weight: 400; margin-left: 4px; font-size: 11px; }
+  .spacer { height: 2px; }
 </style>
 </head>
 <body>
@@ -126,15 +148,40 @@ function itemHtml(card: ItemCard): string {
     ${card.tierLabel ? `<span class="tier-badge">${esc(card.tierLabel)}</span>` : ""}
   </div>
   ${card.imageUrl ? `<div class="image-wrap"><img src="${esc(card.imageUrl)}" /></div>` : ""}
-  <div class="meta">
-    ${facts}
-  </div>
-  ${card.passive ? `<div class="section-title">Passive</div><div class="desc">${esc(card.passive)}</div>` : ""}
-  ${card.active ? `<div class="section-title">Active</div><div class="desc">${esc(card.active)}</div>` : ""}
-  ${stats ? `<div class="section-title">Stats</div>${stats}` : ""}
+  ${facts ? `<div class="meta">${facts}</div>` : ""}
+  ${innate ? `<div class="innate">${innate}</div>` : ""}
+  ${effects}
+  <div class="spacer"></div>
 </div>
 </body>
 </html>`;
+}
+
+function effectHtml(effect: ItemEffect): string {
+  const blocks = effect.blocks
+    .map((b) => {
+      const statuses = b.statuses.map((s) => `<span class="status">${esc(s)}</span>`).join("");
+      const highlights = b.highlights
+        .map((s) => `<div class="hl">${s.scaling ? `<div class="hl-scale">${esc(s.scaling)}</div>` : ""}<div class="hl-val">${esc(s.value)}</div><div class="hl-label">${esc(s.label)}</div></div>`)
+        .join("");
+      const stats = b.stats
+        .map((s) => `<div class="stat-row"><span class="stat-label">${esc(s.label)}</span><span class="stat-val">${esc(s.value)}${s.scaling ? `<em>${esc(s.scaling)}</em>` : ""}</span></div>`)
+        .join("");
+      return `<div class="block">
+        ${b.text ? `<div class="desc">${esc(b.text)}</div>` : ""}
+        ${statuses ? `<div class="statuses">${statuses}</div>` : ""}
+        ${highlights ? `<div class="highlights">${highlights}</div>` : ""}
+        ${stats ? `<div class="stats">${stats}</div>` : ""}
+      </div>`;
+    })
+    .join("");
+  return `<div class="effect ${effect.kind}">
+    <div class="effect-head">
+      <span class="kind">${effect.kind}</span>
+      ${effect.cooldown ? `<span class="cooldown"><span>Cooldown</span>${esc(effect.cooldown)}</span>` : ""}
+    </div>
+    ${blocks}
+  </div>`;
 }
 
 const WEAPON_TONE_HEX = "#ec981a";

@@ -40,7 +40,13 @@ export interface DeadlockHero {
 export interface ItemProperty {
   value: number | string;
   label?: string;
+  /** "{s:sign}" (show + on positive values), "+" or "-". */
+  prefix?: string;
   postfix?: string;
+  /** When the bonus applies, e.g. "against NPCs", "within Range". */
+  conditional?: string;
+  /** The property is hidden in-game while its value equals this. */
+  disable_value?: number | string;
   icon?: string;
   css_class?: string;
   scale_function?: ScaleFunction;
@@ -88,6 +94,8 @@ export interface TooltipSectionAttribute {
   properties?: string[];
   important_properties?: string[];
   elevated_properties?: string[];
+  /** Status effects the attribute applies ("Silenced"), drawn as icons in-game. */
+  important_properties_with_icon?: { name: string; icon?: string; localized_name?: string }[];
 }
 
 export interface TooltipSection {

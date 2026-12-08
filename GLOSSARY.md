@@ -16,6 +16,26 @@ _Avoid_: skill, spell, signature
 A playable character; owns Abilities and has starting stats that some Ability values scale from.
 _Avoid_: character, champion
 
+**Innate Bonus**:
+A stat an Item grants just by being owned, such as +8% Bullet Resist.
+_Avoid_: base stat, passive stat
+
+**Effect**:
+Something an Item does beyond its Innate Bonuses: a passive that triggers on its own, or an active the player casts. An Item can have several, each with its own text, numbers and cooldown.
+_Avoid_: section, ability (an Ability belongs to a Hero)
+
+**Effect Paragraph**:
+One paragraph of an Effect's text, together with the numbers the game shows under it. An Effect has one or more, in tooltip order.
+_Avoid_: block, attribute (the API's `section_attributes`)
+
+**Highlight**:
+A headline number of an Effect Paragraph, such as Damage 75; the game shows these above the paragraph's other stats.
+_Avoid_: important property (the API's `important_properties`)
+
+**Status**:
+A condition an Effect puts on its target or the owner, such as Silenced or Invisible. It has a name but no number.
+_Avoid_: status effect, debuff (an Effect is the Item's own passive or active)
+
 **Released Hero**:
 A Hero players can actually pick. deadlock-api also lists unreleased and test heroes; the bot ignores them and the Abilities only they own.
 _Avoid_: active hero, live hero
@@ -52,7 +72,7 @@ The finished, display-ready description of one Item or Ability: exactly what the
 _Avoid_: embed, tooltip, view model
 
 **Item Card**:
-A Card for an Item: name, tier, slot, cost, passive/active text and stats.
+A Card for an Item: name, tier, slot, cost, Innate Bonuses and every Effect.
 
 **Ability Card**:
 A Card for an Ability: name, owning Hero, description, stats with Scaling, and Upgrade Tiers.

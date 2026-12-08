@@ -1,5 +1,5 @@
 import { EmbedBuilder } from "discord.js";
-import type { AbilityCard, Accent, Card, ItemCard } from "./card.js";
+import type { AbilityCard, Accent, Card, ItemCard, ItemEffect, ItemStat } from "./card.js";
 
 const ACCENT_COLOR: Record<Accent, number> = {
   weapon: 0xe8a838,
@@ -27,12 +27,34 @@ function itemEmbed(card: ItemCard): EmbedBuilder {
   for (const fact of card.facts) {
     embed.addFields({ name: fact.label, value: fact.value, inline: true });
   }
-  if (card.passive) embed.addFields({ name: "Passive", value: truncate(card.passive) });
-  if (card.active) embed.addFields({ name: "Active", value: truncate(card.active) });
-  if (card.stats.length) {
-    embed.addFields({ name: "Stats", value: truncate(card.stats.map((s) => `**${s.label}:** ${s.value}`).join("\n")) });
+  if (card.innate.length) {
+    embed.addFields({ name: "Stats", value: truncate(card.innate.map((s) => `**${s.value}** ${s.label}`).join("\n")) });
+  }
+  for (const effect of card.effects) {
+    embed.addFields({ name: effectTitle(effect), value: truncate(effectText(effect) || "—") });
   }
   return embed;
+}
+
+function effectTitle(effect: ItemEffect): string {
+  const kind = effect.kind === "active" ? "Active" : "Passive";
+  return effect.cooldown ? `${kind} · ${effect.cooldown} cooldown` : kind;
+}
+
+function effectText(effect: ItemEffect): string {
+  const statLine = (s: ItemStat) => `**${s.label}:** ${s.value}${s.scaling ? ` (${s.scaling})` : ""}`;
+  return effect.blocks
+    .map((b) =>
+      [
+        b.text,
+        b.statuses.length ? `Applies ${b.statuses.map((x) => `**${x}**`).join(", ")}` : undefined,
+        ...b.highlights.map(statLine),
+        ...b.stats.map(statLine),
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    )
+    .join("\n\n");
 }
 
 function abilityEmbed(card: AbilityCard): EmbedBuilder {

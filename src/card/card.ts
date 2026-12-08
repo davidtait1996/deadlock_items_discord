@@ -1,4 +1,4 @@
-import type { DeadlockHero, DeadlockItem, ItemProperty, TooltipSection } from "../lib/api.js";
+import type { DeadlockHero, DeadlockItem, ItemProperty, TooltipSection, TooltipSectionAttribute } from "../lib/api.js";
 
 /**
  * A Card is the display-ready description of one shop item or one hero ability:
@@ -15,17 +15,40 @@ export interface CardStat {
   value: string;
 }
 
+export interface ItemStat extends CardStat {
+  /** e.g. "✕0.19 spirit" */
+  scaling?: string;
+}
+
+/** An Effect Paragraph: one paragraph of an Effect, with the numbers the game shows under it. */
+export interface ItemEffectBlock {
+  text?: string;
+  /** Highlights: the paragraph's headline numbers. */
+  highlights: ItemStat[];
+  /** Statuses it applies ("Silenced"). */
+  statuses: string[];
+  stats: ItemStat[];
+}
+
+/** A passive or active effect: what the item does beyond its stat bonuses. */
+export interface ItemEffect {
+  kind: "passive" | "active";
+  cooldown?: string;
+  blocks: ItemEffectBlock[];
+}
+
 export interface ItemCard {
   kind: "item";
   name: string;
   accent: Accent;
   tierLabel?: string;
   imageUrl?: string;
-  /** Category / Cost / Type, in display order. */
+  /** Category and Cost, in display order. Passive/active shows on each effect instead. */
   facts: CardStat[];
-  passive?: string;
-  active?: string;
-  stats: CardStat[];
+  /** Always-on stat bonuses, values signed ("+8%"). */
+  innate: ItemStat[];
+  /** Every passive and active effect, in tooltip order. */
+  effects: ItemEffect[];
 }
 
 export interface AbilityStat extends CardStat {
@@ -55,7 +78,6 @@ export interface AbilityCard {
 }
 
 const IGNORED_PROPERTIES = new Set(["model_scale"]);
-const MAX_ITEM_STATS = 8;
 const MAX_ABILITY_STATS = 6;
 const UPGRADE_COSTS = [1, 2, 5];
 
@@ -91,16 +113,37 @@ export function describeItem(item: DeadlockItem): ItemCard {
   const facts: CardStat[] = [];
   if (slot) facts.push({ label: "Category", value: capitalize(slot) });
   if (item.cost != null) facts.push({ label: "Cost", value: `${item.cost.toLocaleString("en-US")} souls` });
-  if (item.is_active_item != null) facts.push({ label: "Type", value: item.is_active_item ? "Active" : "Passive" });
+
+  const props = item.properties ?? {};
+  const stat = (key: string): ItemStat | undefined => {
+    const p = props[key];
+    if (!p || !p.label || IGNORED_PROPERTIES.has(key) || isHidden(p)) return undefined;
+    let label = decodeEntities(p.label);
+    // "Weapon Damage" + "within Range"; skip labels that already say it ("... vs. NPCs").
+    if (p.conditional && !/\bvs\.?\s/i.test(label)) label += ` ${p.conditional}`;
+    return { label, value: signedValue(p), scaling: scalingText(p) };
+  };
+  const stats = (keys: string[] | undefined) => (keys ?? []).map(stat).filter((s): s is ItemStat => !!s);
 
   const sections = item.tooltip_sections ?? [];
-  const stats = Object.entries(item.properties ?? {})
-    .filter(([k, p]) => {
-      const v = Number(p.value);
-      return !IGNORED_PROPERTIES.has(k) && v !== 0 && v !== -1 && !!p.label;
-    })
-    .slice(0, MAX_ITEM_STATS)
-    .map(([, p]) => ({ label: decodeEntities(p.label!), value: formatValue(p) }));
+  const innate: ItemStat[] = [];
+  const effects: ItemEffect[] = [];
+  for (const section of sections) {
+    if (section.section_type === "innate") {
+      for (const a of section.section_attributes ?? []) innate.push(...stats(a.elevated_properties), ...stats(a.properties));
+      continue;
+    }
+    // Untyped sections are passive effects in-game (e.g. Berserker's stacking bonus).
+    const effect: ItemEffect = { kind: section.section_type === "active" ? "active" : "passive", blocks: [] };
+    for (const a of section.section_attributes ?? []) {
+      const block = effectBlock(a, stats);
+      const cd = block.stats.findIndex((s) => s.label === "Cooldown");
+      if (cd >= 0 && !effect.cooldown) effect.cooldown = block.stats.splice(cd, 1)[0].value;
+      if (block.text || block.highlights.length || block.stats.length || block.statuses.length) effect.blocks.push(block);
+    }
+    if (effect.blocks.length || effect.cooldown) effects.push(effect);
+  }
+  if (sections.length === 0) innate.push(...stats(Object.keys(props)));
 
   return {
     kind: "item",
@@ -109,10 +152,54 @@ export function describeItem(item: DeadlockItem): ItemCard {
     tierLabel: item.item_tier != null ? `Tier ${item.item_tier}` : undefined,
     imageUrl: item.shop_image_webp ?? item.shop_image ?? undefined,
     facts,
-    passive: sectionText(sections, "passive"),
-    active: sectionText(sections, "active"),
-    stats,
+    innate: dedupe(innate),
+    effects,
   };
+}
+
+function effectBlock(a: TooltipSectionAttribute, stats: (keys: string[] | undefined) => ItemStat[]): ItemEffectBlock {
+  const statusKeys = new Set((a.important_properties_with_icon ?? []).map((s) => s.name));
+  return {
+    text: a.loc_string ? plainText(a.loc_string) || undefined : undefined,
+    highlights: stats((a.important_properties ?? []).filter((k) => !statusKeys.has(k))),
+    statuses: (a.important_properties_with_icon ?? []).map((s) => s.localized_name ?? splitCamelCase(s.name)).filter(Boolean),
+    stats: stats(a.properties),
+  };
+}
+
+function dedupe(stats: ItemStat[]): ItemStat[] {
+  const seen = new Set<string>();
+  return stats.filter((s) => !seen.has(s.label) && seen.add(s.label));
+}
+
+/** Hidden like the game hides it: zero, the -1 "unset" sentinel, or the property's own "disabled" value. */
+function isHidden(p: ItemProperty): boolean {
+  const n = parseFloat(String(p.value));
+  if (p.value === "" || p.value == null || n === 0 || n === -1) return true;
+  return p.disable_value != null && p.disable_value !== "" && String(p.value) === String(p.disable_value);
+}
+
+/** formatValue plus the sign the tooltip shows: "{s:sign}" and "+" mean "+" on positive values. */
+function signedValue(p: ItemProperty): string {
+  const v = formatValue(p);
+  if (v.startsWith("-")) return v;
+  if (p.prefix === "{s:sign}" || p.prefix === "+") return `+${v}`;
+  if (p.prefix === "-") return `-${v}`;
+  return v;
+}
+
+/** "✕0.19 spirit": how much a value grows per point of another stat. */
+function scalingText(p: ItemProperty): string | undefined {
+  const scale = p.scale_function;
+  if (scale?.stat_scale == null) return undefined;
+  const type = scale.specific_stat_scale_type;
+  if (type === "ELevelUpBoons") return `+${trimNumber(scale.stat_scale)} per boon`;
+  const name = type ? (SPECIFIC_STAT_LABELS[type] ?? type) : (SCALE_LABELS[scale.class_name ?? ""] ?? "scaling");
+  return `✕${scale.stat_scale.toFixed(2)} ${name}`;
+}
+
+function trimNumber(n: number): string {
+  return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2)));
 }
 
 /** `hero` is the ability's owner; it supplies the header and resolves hero-scaled stats. */
@@ -151,13 +238,10 @@ export function describeAbility(ability: DeadlockItem, hero: DeadlockHero | unde
     const scale = p.scale_function;
     const isMelee = scale?.specific_stat_scale_type?.toLowerCase().includes("melee") ?? false;
     const isBullet = !isMelee && (p.css_class === "bullet_damage" || p.css_class === "weapon_damage");
-    const scaleName = scale?.specific_stat_scale_type
-      ? (SPECIFIC_STAT_LABELS[scale.specific_stat_scale_type] ?? scale.specific_stat_scale_type)
-      : (SCALE_LABELS[scale?.class_name ?? ""] ?? "scaling");
     return {
       label: decodeEntities(p.label!),
       value: resolveAbilityValue(p, heroStats),
-      scaling: scale?.stat_scale != null ? `✕${scale.stat_scale.toFixed(2)} ${scaleName}` : undefined,
+      scaling: scalingText(p),
       tone: isMelee || isBullet ? "weapon" : "ability",
     };
   });
