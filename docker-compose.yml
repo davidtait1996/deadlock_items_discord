@@ -1,0 +1,17 @@
+services:
+  deadlock-bot:
+    build: .
+    image: deadlock-item-bot:latest
+    container_name: deadlock-item-bot
+    restart: unless-stopped
+    env_file: .env
+    # No ports: the bot connects out to Discord and deadlock-api; nothing connects in.
+    init: true            # passes Docker's stop signal to node and reaps Chromium's child processes
+    shm_size: "256mb"     # Chromium needs more shared memory than Docker's 64 MB default
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
